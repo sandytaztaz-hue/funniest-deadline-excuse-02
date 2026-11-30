@@ -1,9 +1,13 @@
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const text = readFileSync(new URL("./entry.txt", import.meta.url), "utf8").trim();
-const line = text.split(/\r?\n/).find((l) => l.trim().length > 0)?.trim() ?? "";
-if (line.length === 0) {
-  console.error("entry.txt is empty");
+const here = dirname(fileURLToPath(import.meta.url));
+const raw = readFileSync(join(here, "entry.txt"), "utf8");
+const trimmed = raw.trim();
+const first = trimmed.split("\n").find((line) => line.trim().length > 0);
+if (first === undefined) {
+  console.error("error: entry.txt contains no non-empty line");
   process.exit(1);
 }
-console.log(line);
+console.log(first.trim());
